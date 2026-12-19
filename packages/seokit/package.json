@@ -45,7 +45,7 @@
     "release:dry-run": "semantic-release --dry-run",
     "skill:init": "mkdir -p skills && cd skills && npx skills init seokit",
     "test": "node --import tsx --test \"src/**/*.test.ts\"",
-    "test:unit": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js",
+    "test:unit": "node --import tsx --test \"src/**/*.test.ts\"",
     "test:webapp": "npm test -w seokit-webapp"
   },
   "devDependencies": {
