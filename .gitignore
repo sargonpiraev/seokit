@@ -47,3 +47,8 @@ playwright-report/
 # Lefthook personal overrides (optional; never commit)
 lefthook-local.yml
 lefthook-local.yaml
+
+# Action System stack
+apps/pulumi/.env
+apps/pulumi/infra/.env
+apps/pulumi/infra/.pulumi/

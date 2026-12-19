@@ -3,14 +3,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as pulumi from '@pulumi/pulumi'
 import { repoHasWebapp } from '@sargonpiraev/pulumi-apps'
-import { webapp } from '../apps/webapp/pulumi.ts'
+import { webapp } from '../../../apps/webapp/pulumi.ts'
 
 /**
  * Product analytics + Vercel (shared Webapp).
  * GSC URL-prefix: live Fumadocs on GitHub Pages.
  */
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const repoRoot = path.resolve(__dirname, '..')
+const repoRoot = path.resolve(__dirname, '../../..')
 process.env.PATH = `${path.join(__dirname, 'node_modules', '.bin')}:${process.env.PATH ?? ''}`
 loadWorkspaceEnv(__dirname)
 
