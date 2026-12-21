@@ -90,6 +90,8 @@ jobs:
       - uses: ./.github/actions/setup-node-npm-ci
         with:
           shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
       - run: npm run test:spec
 
   playwright-image:

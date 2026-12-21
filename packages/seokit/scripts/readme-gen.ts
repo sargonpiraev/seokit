@@ -76,20 +76,20 @@ npm install ${npmName} @playwright/test
 ## Quick start
 
 \`\`\`typescript
-import { expect as baseExpect, test } from "@playwright/test";
-import { extendSeokitExpect } from "${npmName}";
+import { expect as baseExpect, test } from '@playwright/test'
+import { extendSeokitExpect } from '${npmName}'
 
-const expect = extendSeokitExpect(baseExpect);
+const expect = extendSeokitExpect(baseExpect)
 
-test("/en", async ({ page }) => {
-  await page.goto("/en");
+test('/en', async ({ page }) => {
+  await page.goto('/en')
   await expect(page).toHaveMetadata({
-    lang: "en",
+    lang: 'en',
     title: /.+/,
-    alternates: { canonical: "https://example.com/en" },
-  });
-  await expect(page).toHaveJsonLd([{ "@type": "Organization" }]);
-});
+    alternates: { canonical: 'https://example.com/en' },
+  })
+  await expect(page).toHaveJsonLd([{ '@type': 'Organization' }])
+})
 \`\`\`
 
 ## Skill (optional)
