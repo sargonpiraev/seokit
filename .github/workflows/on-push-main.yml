@@ -2,6 +2,7 @@
 name: on-push-main
 
 on:
+  workflow_call:
   push:
     branches: [main]
 
@@ -13,11 +14,83 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  base:
-    uses: sargonpiraev/shared/.github/workflows/on-push-main.yml@main
-    with:
-      skip-audit: true
-    secrets: inherit
+  fslint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - run: npm run test:fslint
+
+  configlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - run: npm run test:configlint
+
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - run: npm run test:format
+
+  lint:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - run: npm run test:eslint
+
+  check-types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - run: npm run test:check-types
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - run: npm run build
+
+  test-unit:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - run: npm run test:unit
+
+  test-spec:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
+      - run: npm run test:spec
 
   playwright-image:
     runs-on: ubuntu-latest
@@ -53,7 +126,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: sargonpiraev/shared/.github/actions/setup-node-npm-ci@main
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
 
       - name: Build seokit
         run: npm run build
@@ -78,7 +153,7 @@ jobs:
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
 
   publish-npm:
-    needs: [base, test-webapp]
+    needs: [fslint, configlint, format, lint, check-types, build, test-unit, test-spec, test-webapp]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -90,7 +165,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: sargonpiraev/shared/.github/actions/setup-node-npm-ci@main
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
 
       - run: npm run build
         working-directory: packages/seokit
@@ -124,7 +201,7 @@ jobs:
           LEFTHOOK: '0'
 
   publish-docs:
-    needs: [base, test-webapp]
+    needs: [fslint, configlint, format, lint, check-types, build, test-unit, test-spec, test-webapp]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -139,7 +216,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: sargonpiraev/shared/.github/actions/setup-node-npm-ci@main
+      - uses: ./.github/actions/setup-node-npm-ci
+        with:
+          shared-read-token: ${{ secrets.SHARED_READ_TOKEN }}
 
       - name: Build static Fumadocs site
         working-directory: apps/docapp
